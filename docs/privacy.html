@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Política de Privacidad — NovaSync</title>
+  <link rel="icon" type="image/svg+xml" href="./assets/logo.svg" />
+  <link rel="stylesheet" href="./styles.css" />
+  <style>
+    .policy-wrap { max-width: 820px; margin: 0 auto; padding: 64px 24px 96px; }
+    .policy-wrap h1 { font-size: clamp(2rem, 4vw, 3rem); letter-spacing: -0.03em; margin: 0 0 12px; }
+    .policy-wrap h2 { font-size: 1.25rem; margin: 32px 0 8px; color: #f8fafc; }
+    .policy-wrap p, .policy-wrap li { color: #94a3b8; font-size: 0.98rem; line-height: 1.7; }
+    .policy-wrap ul { padding-left: 20px; }
+    .policy-meta { font-size: 0.85rem; color: #67e8f9; margin-bottom: 28px; }
+    .divider { border: 0; border-top: 1px solid rgba(255,255,255,0.1); margin: 48px 0; }
+  </style>
+</head>
+<body>
+  <header class="nav">
+    <div class="wrap nav-row">
+      <a class="brand" href="./index.html">
+        <img src="./assets/logo.svg" alt="NovaSync" />
+        <span>NovaSync</span>
+      </a>
+      <div class="nav-right">
+        <a class="pill-btn pill-ghost" href="./index.html">Volver / Back</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="policy-wrap">
+    <h1>Política de Privacidad</h1>
+    <div class="policy-meta">Última actualización: 1 de diciembre de 2026 · NovaSync (hmsoft)</div>
+
+    <p>
+      NovaSync está diseñado bajo el principio de <strong>privacidad local total</strong>. La aplicación se ejecuta íntegramente en tu equipo Windows y no recopila, vende ni transmite datos personales ni telemetría a servidores propios o de terceros.
+    </p>
+
+    <h2>1. Datos que almacena la aplicación</h2>
+    <ul>
+      <li><strong>Configuración e historial local:</strong> tus conexiones, tareas de sincronización, filtros e historial de ejecuciones se guardan únicamente en tu equipo en <code>%LOCALAPPDATA%\NovaSync\novasync.db</code>.</li>
+      <li><strong>Credenciales y claves:</strong> las contraseñas, claves S3 y claves SSH se cifran en tu dispositivo mediante la API de protección de datos de Windows (<strong>DPAPI</strong>), vinculada a tu usuario local, y nunca se guardan en texto plano ni se envían a terceros.</li>
+    </ul>
+
+    <h2>2. Conexiones de red</h2>
+    <ul>
+      <li><strong>Servidores configurados por ti:</strong> NovaSync solo se conecta a los destinos que configures explícitamente (SMB, SSH/SFTP, FTP/FTPS, NFS o S3) para sincronizar tus archivos.</li>
+      <li><strong>Comprobación opcional de actualizaciones:</strong> solo si pulsas «Buscar actualizaciones» en Ajustes, la aplicación consulta la API pública de GitHub Releases (<code>api.github.com/repos/haritzmedina/novasync/releases/latest</code>) sin enviar datos personales ni identificadores de tu equipo.</li>
+    </ul>
+
+    <h2>3. Telemetría y análisis</h2>
+    <p>NovaSync no incluye analítica, rastreadores, publicidad ni envío automático de informes de uso.</p>
+
+    <h2>4. Eliminación de datos</h2>
+    <p>Puedes eliminar todos los datos almacenados por NovaSync en cualquier momento desinstalando la aplicación o borrando la carpeta <code>%LOCALAPPDATA%\NovaSync</code>.</p>
+
+    <h2>5. Contacto</h2>
+    <p>
+      Para cualquier consulta relacionada con la privacidad:
+      <a href="mailto:haritzmedina@gmail.com" style="color:#67e8f9">haritzmedina@gmail.com</a> ·
+      <a href="https://github.com/haritzmedina/novasync/issues" style="color:#67e8f9">GitHub Issues</a>.
+    </p>
+
+    <hr class="divider" />
+
+    <h1>Privacy Policy (English)</h1>
+    <div class="policy-meta">Last updated: December 1, 2026 · NovaSync (hmsoft)</div>
+
+    <p>
+      NovaSync is built with a <strong>local-first, zero-telemetry</strong> architecture. The app runs entirely on your Windows device and does not collect, sell, or transmit personal data, usage analytics, or file contents to developer servers or third parties.
+    </p>
+
+    <h2>1. Local Data Storage</h2>
+    <ul>
+      <li><strong>Configuration &amp; Run History:</strong> connections, sync jobs, filters, and run logs are stored locally on your PC at <code>%LOCALAPPDATA%\NovaSync\novasync.db</code>.</li>
+      <li><strong>Credentials:</strong> passwords, S3 keys, and SSH keys are encrypted locally using Windows Data Protection API (<strong>DPAPI</strong>) scoped to your Windows account and are never stored in plaintext or shared externally.</li>
+    </ul>
+
+    <h2>2. Network Activity</h2>
+    <ul>
+      <li><strong>User-Configured Endpoints:</strong> NovaSync connects solely to the local or remote storage endpoints you explicitly configure (SMB, SSH/SFTP, FTP/FTPS, NFS, S3).</li>
+      <li><strong>Optional Update Checks:</strong> only when you manually click "Check for updates" in Settings, NovaSync queries the public GitHub Releases API (<code>api.github.com/repos/haritzmedina/novasync/releases/latest</code>) without transmitting personal or device-identifying information.</li>
+    </ul>
+
+    <h2>3. Data Deletion &amp; Contact</h2>
+    <p>
+      You can delete all local NovaSync data at any time by removing <code>%LOCALAPPDATA%\NovaSync</code>.
+      Contact: <a href="mailto:haritzmedina@gmail.com" style="color:#67e8f9">haritzmedina@gmail.com</a>.
+    </p>
+  </main>
+</body>
+</html>
