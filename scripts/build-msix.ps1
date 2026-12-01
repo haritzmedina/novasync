@@ -30,12 +30,12 @@ if (Test-Path "D:\Installers\rclone.exe") {
 }
 
 $manifest = Get-Content "$root\packaging\msix\AppxManifest.xml" -Raw
-$manifest = $manifest -creplace 'Version="[^"]+"', "Version=`"$ver.0`""
+$manifest = $manifest -creplace '\bVersion="[^"]+"', "Version=`"$ver.0`""
 if (-not [string]::IsNullOrWhiteSpace($Publisher)) {
-    $manifest = $manifest -creplace 'Publisher="[^"]+"', "Publisher=`"$Publisher`""
+    $manifest = $manifest -creplace '\bPublisher="[^"]+"', "Publisher=`"$Publisher`""
 }
 if (-not [string]::IsNullOrWhiteSpace($PackageName)) {
-    $manifest = $manifest -creplace 'Name="hmsoft\.Novasync"', "Name=`"$PackageName`""
+    $manifest = $manifest -creplace '\bName="hmsoft\.Novasync"', "Name=`"$PackageName`""
 }
 Set-Content -LiteralPath "$stage\AppxManifest.xml" -Value $manifest -Encoding UTF8
 
