@@ -56,12 +56,15 @@ jobs:
           Pop-Location
 
       - name: Optional Code Signing Certificate Import
-        if: ${{ secrets.CODE_SIGN_PFX_B64 != '' }}
         shell: pwsh
         env:
           CODE_SIGN_PFX_B64: ${{ secrets.CODE_SIGN_PFX_B64 }}
           CODE_SIGN_PASSWORD: ${{ secrets.CODE_SIGN_PASSWORD }}
         run: |
+          if ([string]::IsNullOrWhiteSpace($env:CODE_SIGN_PFX_B64)) {
+            Write-Host "No CODE_SIGN_PFX_B64 secret configured; build-release.ps1 will use self-signed CN=NovaSync."
+            exit 0
+          }
           $pfxPath = "$env:TEMP\novasync-sign.pfx"
           [IO.File]::WriteAllBytes($pfxPath, [Convert]::FromBase64String($env:CODE_SIGN_PFX_B64))
           $secPwd = ConvertTo-SecureString $env:CODE_SIGN_PASSWORD -AsPlainText -Force
