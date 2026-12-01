@@ -109,6 +109,7 @@ func TestBuildTaskXMLMultiTriggerUTF16LE(t *testing.T) {
 		`<BootTrigger>`,
 		`<Delay>PT15S</Delay>`,
 		`<Interval>PT7M</Interval>`,
+		`<Duration>P1D</Duration>`,
 		`T08:15:00</StartBoundary>`,
 		`<Interval>PT3H</Interval>`,
 		`T09:00:00</StartBoundary>`,

@@ -58,10 +58,30 @@ export default function App() {
 
   const [liveEvents, setLiveEvents] = useState<SyncEventPayload[]>([])
   const [showLiveDrawer, setShowLiveDrawer] = useState(false)
+  const [drawerHeight, setDrawerHeight] = useState(180)
   const [toasts, setToasts] = useState<Toast[]>([])
   const [refreshKey, setRefreshKey] = useState(0)
   const [historyStatusFilter, setHistoryStatusFilter] = useState('')
   const dataVersionRef = useRef('')
+
+  const startDrawerResize = (e: React.MouseEvent) => {
+    e.preventDefault()
+    const startY = e.clientY
+    const startH = drawerHeight
+    const minH = 116 // header + ~3 console lines
+    const maxH = Math.max(240, Math.min(520, Math.floor(window.innerHeight * 0.55)))
+
+    const onMove = (ev: MouseEvent) => {
+      const next = Math.min(maxH, Math.max(minH, startH + (startY - ev.clientY)))
+      setDrawerHeight(next)
+    }
+    const onUp = () => {
+      window.removeEventListener('mousemove', onMove)
+      window.removeEventListener('mouseup', onUp)
+    }
+    window.addEventListener('mousemove', onMove)
+    window.addEventListener('mouseup', onUp)
+  }
 
   const notify = useCallback((kind: Toast['kind'], text: string) => {
     const id = Date.now() + Math.random()
@@ -285,14 +305,30 @@ export default function App() {
             </button>
           )}
           <div className="flex items-center justify-between px-2 text-xs text-slate-500 dark:text-slate-400">
-            <span className="inline-flex items-center gap-1.5">
-              <ShieldCheck className="w-3.5 h-3.5 text-emerald-500" />
-              DPAPI activo
+            <span
+              className="inline-flex items-center gap-1.5"
+              title={
+                appInfo?.health && !appInfo.health.ok
+                  ? appInfo.health.issues.join(' · ')
+                  : 'Instalación verificada: motor, base de datos y seguridad listos'
+              }
+            >
+              {appInfo?.health && !appInfo.health.ok ? (
+                <>
+                  <AlertTriangle className="w-3.5 h-3.5 text-amber-500" />
+                  <span className="text-amber-500 font-medium">Revisar entorno</span>
+                </>
+              ) : (
+                <>
+                  <ShieldCheck className="w-3.5 h-3.5 text-emerald-500" />
+                  <span>Sistema listo</span>
+                </>
+              )}
             </span>
             <div className="flex items-center gap-1">
               <button
                 onClick={() => void refreshAll()}
-                title="Actualizar ahora"
+                title="Recargar datos de pantalla"
                 className="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800"
               >
                 <RefreshCw className="w-3.5 h-3.5" />
@@ -318,6 +354,14 @@ export default function App() {
 
       {/* Main Content */}
       <div className="flex-1 flex flex-col min-w-0">
+        {appInfo?.health && !appInfo.health.ok && (
+          <div className="px-7 py-2.5 bg-amber-500/15 border-b border-amber-500/30 text-amber-300 text-xs flex items-center gap-2">
+            <AlertTriangle className="w-4 h-4 shrink-0" />
+            <span>
+              <strong>Comprobación de inicio:</strong> {appInfo.health.issues.join(' · ')}
+            </span>
+          </div>
+        )}
         <main className="flex-1 overflow-y-auto p-7">
           {tab === 'dashboard' && (
             <DashboardView
@@ -382,8 +426,18 @@ export default function App() {
 
         {/* Live Runner Drawer */}
         {showLiveDrawer && (
-          <div className="h-44 border-t border-slate-200 dark:border-slate-800 bg-slate-950 text-slate-200 flex flex-col">
-            <div className="flex items-center justify-between px-4 py-1.5 border-b border-slate-800 text-xs">
+          <div
+            style={{ height: `${drawerHeight}px` }}
+            className="shrink-0 border-t border-slate-200 dark:border-slate-800 bg-slate-950 text-slate-200 flex flex-col"
+          >
+            <div
+              onMouseDown={startDrawerResize}
+              title="Arrastra arriba o abajo para redimensionar"
+              className="h-2.5 flex items-center justify-center cursor-ns-resize hover:bg-indigo-500/20 transition-colors select-none"
+            >
+              <div className="w-10 h-1 rounded-full bg-slate-700" />
+            </div>
+            <div className="flex items-center justify-between px-4 py-1 border-b border-slate-800 text-xs">
               <span className="font-semibold flex items-center gap-2 text-indigo-400">
                 <Terminal className="w-3.5 h-3.5" />
                 Actividad en vivo

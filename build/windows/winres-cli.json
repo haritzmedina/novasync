@@ -1,0 +1,45 @@
+{
+  "RT_GROUP_ICON": {
+    "APP": {
+      "0000": "icon.ico"
+    }
+  },
+  "RT_MANIFEST": {
+    "#1": {
+      "0409": {
+        "identity": {
+          "name": "NovaSync.CLI",
+          "version": "1.0.0.0"
+        },
+        "description": "NovaSync Headless Sync Engine CLI",
+        "minimum-os": "win10",
+        "execution-level": "asInvoker",
+        "ui-access": false,
+        "auto-elevate": false,
+        "long-path-aware": true
+      }
+    }
+  },
+  "RT_VERSION": {
+    "#1": {
+      "0000": {
+        "fixed": {
+          "file_version": "1.0.0.0",
+          "product_version": "1.0.0.0"
+        },
+        "info": {
+          "0409": {
+            "CompanyName": "NovaSync",
+            "FileDescription": "NovaSync CLI Engine",
+            "FileVersion": "1.0.0",
+            "InternalName": "novasync-cli",
+            "LegalCopyright": "Copyright (c) 2026 NovaSync",
+            "OriginalFilename": "novasync-cli.exe",
+            "ProductName": "NovaSync",
+            "ProductVersion": "1.0.0"
+          }
+        }
+      }
+    }
+  }
+}

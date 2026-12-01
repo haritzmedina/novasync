@@ -35,12 +35,6 @@ jobs:
             throw "Forbidden powershell/schtasks subprocess reference detected in Go code"
           }
 
-      - name: Go vet & unit tests
-        shell: pwsh
-        run: |
-          go vet ./...
-          go test -count=1 -cover ./...
-
       - name: Frontend install, test & build
         working-directory: frontend
         shell: pwsh
@@ -48,3 +42,9 @@ jobs:
           npm ci
           npm test
           npm run build
+
+      - name: Go vet & unit tests
+        shell: pwsh
+        run: |
+          go vet ./...
+          go test -count=1 -cover ./...

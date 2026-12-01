@@ -128,6 +128,7 @@ func buildTriggerXML(t Trigger, enabledStr, today, userID string) (string, error
 		return fmt.Sprintf(`    <CalendarTrigger>
       <Repetition>
         <Interval>PT%dM</Interval>
+        <Duration>P1D</Duration>
         <StopAtDurationEnd>false</StopAtDurationEnd>
       </Repetition>
       <StartBoundary>%s</StartBoundary>
@@ -141,6 +142,7 @@ func buildTriggerXML(t Trigger, enabledStr, today, userID string) (string, error
 		return fmt.Sprintf(`    <CalendarTrigger>
       <Repetition>
         <Interval>PT%dH</Interval>
+        <Duration>P1D</Duration>
         <StopAtDurationEnd>false</StopAtDurationEnd>
       </Repetition>
       <StartBoundary>%s</StartBoundary>

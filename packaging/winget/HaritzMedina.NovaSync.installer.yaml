@@ -7,6 +7,6 @@ UpgradeBehavior: install
 Installers:
   - Architecture: x64
     InstallerUrl: https://github.com/haritzmedina/novasync/releases/download/v1.0.0/NovaSync-Setup-1.0.0.exe
-    InstallerSha256: F0D764A0497049C0BE7D8A98FF48B3606538618E7FEB5EFDEE93F46EA8C46D9B
+    InstallerSha256: 9F0F5D4BB5E51D4D0BAF88850EE9DE02EBDD62FEF85807F2545D5305FE06A55B
 ManifestType: installer
 ManifestVersion: 1.6.0

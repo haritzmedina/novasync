@@ -42,18 +42,18 @@ jobs:
           $exe = Get-ChildItem "$env:TEMP\rclone" -Recurse -Filter rclone.exe | Select-Object -First 1 -ExpandProperty FullName
           "NOVASYNC_RCLONE=$exe" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
 
-      - name: Audit, Test & Frontend Build
+      - name: Audit, Frontend Build & Go Tests
         shell: pwsh
         run: |
           $hits = Get-ChildItem -Recurse -Include *.go .\internal, .\cmd | Select-String -Pattern 'powershell\.exe|schtasks\.exe|"powershell"|"schtasks"'
           if ($hits) { throw "Forbidden subprocess reference detected" }
-          go vet ./...
-          go test -count=1 ./...
           Push-Location frontend
           npm ci
           npm test
           npm run build
           Pop-Location
+          go vet ./...
+          go test -count=1 ./...
 
       - name: Optional Code Signing Certificate Import
         shell: pwsh

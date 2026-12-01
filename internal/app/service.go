@@ -113,14 +113,53 @@ func (s *Service) getTaskStatuses() map[string]scheduler.TaskStatus {
 	return fresh
 }
 
+// HealthCheckDTO summarizes startup environment verification for the user.
+type HealthCheckDTO struct {
+	OK             bool     `json:"ok"`
+	RcloneReady    bool     `json:"rcloneReady"`
+	DBReady        bool     `json:"dbReady"`
+	DPAPIReady     bool     `json:"dpapiReady"`
+	SchedulerReady bool     `json:"schedulerReady"`
+	Issues         []string `json:"issues"`
+}
+
 // AppInfoDTO exposes local environment and binary status to the Settings view.
 type AppInfoDTO struct {
-	Version      string `json:"version"`
-	DBPath       string `json:"dbPath"`
-	RclonePath   string `json:"rclonePath"`
-	RcloneVer    string `json:"rcloneVersion"`
-	RobocopyPath string `json:"robocopyPath"`
-	CLIPath      string `json:"cliPath"`
+	Version      string         `json:"version"`
+	DBPath       string         `json:"dbPath"`
+	RclonePath   string         `json:"rclonePath"`
+	RcloneVer    string         `json:"rcloneVersion"`
+	RobocopyPath string         `json:"robocopyPath"`
+	CLIPath      string         `json:"cliPath"`
+	Health       HealthCheckDTO `json:"health"`
+}
+
+func (s *Service) runHealthCheck() HealthCheckDTO {
+	h := HealthCheckDTO{
+		RcloneReady:    strings.TrimSpace(s.RclonePath) != "",
+		DBReady:        s.Store != nil,
+		SchedulerReady: s.Scheduler != nil && strings.TrimSpace(s.Scheduler.CLIPath) != "",
+		Issues:         []string{},
+	}
+	if blob, err := crypto.Encrypt([]byte("ok")); err == nil {
+		if plain, dErr := crypto.Decrypt(blob); dErr == nil && string(plain) == "ok" {
+			h.DPAPIReady = true
+		}
+	}
+	if !h.RcloneReady {
+		h.Issues = append(h.Issues, "No se encontró el motor de sincronización (rclone). Reinstala NovaSync.")
+	}
+	if !h.DBReady {
+		h.Issues = append(h.Issues, "No se pudo abrir la base de datos local.")
+	}
+	if !h.DPAPIReady {
+		h.Issues = append(h.Issues, "El cifrado de credenciales de Windows no respondió correctamente.")
+	}
+	if !h.SchedulerReady {
+		h.Issues = append(h.Issues, "No se encontró el ejecutable para tareas programadas.")
+	}
+	h.OK = len(h.Issues) == 0
+	return h
 }
 
 func (s *Service) GetAppInfo() AppInfoDTO {
@@ -148,6 +187,7 @@ func (s *Service) GetAppInfo() AppInfoDTO {
 		RcloneVer:    s.rcloneVer,
 		RobocopyPath: s.RobocopyPath,
 		CLIPath:      cliPath,
+		Health:       s.runHealthCheck(),
 	}
 }
 

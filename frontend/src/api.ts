@@ -183,6 +183,15 @@ export interface DashboardDTO {
   recentErrors: RunDTO[]
 }
 
+export interface HealthCheckDTO {
+  ok: boolean
+  rcloneReady: boolean
+  dbReady: boolean
+  dpapiReady: boolean
+  schedulerReady: boolean
+  issues: string[]
+}
+
 export interface AppInfoDTO {
   version: string
   dbPath: string
@@ -190,6 +199,7 @@ export interface AppInfoDTO {
   rcloneVersion: string
   robocopyPath: string
   cliPath: string
+  health?: HealthCheckDTO
 }
 
 export interface SyncEventPayload {
