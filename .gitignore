@@ -8,6 +8,10 @@ node_modules/
 *.dll
 *.so
 *.dylib
+*.syso
+*.cer
+*.pfx
+*.p12
 
 # Runtime & local secrets
 *.db

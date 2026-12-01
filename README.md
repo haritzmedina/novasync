@@ -26,4 +26,8 @@ Lightweight Windows desktop and scheduled file synchronizer designed to replace 
 
 - Architecture & data model: [`ARCHITECTURE.md`](ARCHITECTURE.md)
 - Roadmap & milestones: [`BACKLOG.md`](BACKLOG.md)
+- Deployment, signing & VirusTotal release gate: [`DEPLOYMENT.md`](DEPLOYMENT.md)
+- GitHub Pages site: [`docs/`](docs/index.html)
+- CI / Pages workflows: [`.github/workflows/`](.github/workflows/ci.yml)
+- Legal: [`LICENSE`](LICENSE) & [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md)
 - Agent rules & local toolchain: [`AGENTS.md`](AGENTS.md)

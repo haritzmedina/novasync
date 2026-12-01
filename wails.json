@@ -1,0 +1,18 @@
+{
+  "$schema": "https://wails.io/schemas/config.v2.json",
+  "name": "NovaSync",
+  "outputfilename": "novasync",
+  "frontend:install": "npm install",
+  "frontend:build": "npm run build",
+  "frontend:dev:watcher": "npm run dev",
+  "frontend:dev:serverUrl": "auto",
+  "author": {
+    "name": "NovaSync"
+  },
+  "info": {
+    "productName": "NovaSync",
+    "productVersion": "1.0.0",
+    "copyright": "Copyright © 2026 NovaSync",
+    "comments": "Desktop & scheduled file synchronizer powered by rclone, robocopy, and Windows Task Scheduler"
+  }
+}

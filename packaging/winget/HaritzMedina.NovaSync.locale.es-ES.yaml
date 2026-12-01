@@ -1,0 +1,9 @@
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.locale.1.6.0.schema.json
+PackageIdentifier: HaritzMedina.NovaSync
+PackageVersion: 1.0.0
+PackageLocale: es-ES
+Publisher: Haritz Medina
+PackageName: NovaSync
+ShortDescription: Sincronizador ligero de archivos para Windows con rclone, robocopy y Task Scheduler nativo.
+ManifestType: locale
+ManifestVersion: 1.6.0

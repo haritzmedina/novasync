@@ -11,6 +11,7 @@ Before writing code or changing architecture, read [`ARCHITECTURE.md`](ARCHITECT
    - All automated tests must run inside isolated temporary directories (`t.TempDir()`).
    - Preserve `--max-delete` safety checks on bidirectional and delete-propagating jobs.
 4. **No push / release without explicit user authorization.**
+5. **Release & Antivirus Hygiene Gate:** Keep zero `powershell.exe` / `schtasks.exe` subprocesses in Go code, embed Windows PE resources, Authenticode-sign all release binaries, and verify **0 threats** with local Windows Defender (`MpCmdRun.exe -Scan -ScanType 3`) on `novasync.exe`, `novasync-cli.exe`, and `NovaSync-Setup-*.exe` for every compilation, reinstallation, or new version per [`DEPLOYMENT.md`](DEPLOYMENT.md).
 
 ## Verified Host Toolchain
 - `rclone`: `v1.67.0` (`D:\Installers\rclone.exe`)

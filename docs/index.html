@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NovaSync — Sincronización inteligente para Windows</title>
+  <meta name="description" content="Sincroniza tus carpetas locales, NAS y nube en Windows de forma rápida, silenciosa y segura." />
+  <link rel="icon" type="image/svg+xml" href="./assets/logo.svg" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <header class="nav">
+    <div class="wrap nav-row">
+      <a class="brand" href="#top">
+        <img src="./assets/logo.svg" alt="NovaSync" />
+        <span>NovaSync</span>
+      </a>
+      <div class="nav-right">
+        <div class="lang-switch">
+          <button type="button" class="lang-btn active" data-lang="es">ES</button>
+          <button type="button" class="lang-btn" data-lang="en">EN</button>
+        </div>
+        <a class="pill-btn pill-primary" href="https://github.com/haritzmedina/novasync/releases/latest" data-i18n="nav.download">Descargar</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="hero">
+      <div class="wrap">
+        <span class="hero-tag reveal" data-i18n="hero.tag">NovaSync para Windows 10 y 11</span>
+        <h1 class="reveal delay-1" data-i18n="hero.title">Tus archivos, siempre sincronizados. Sin esfuerzo.</h1>
+        <p class="reveal delay-2" data-i18n="hero.sub">
+          Conecta carpetas locales, NAS y almacenamiento en la nube en una interfaz limpia, silenciosa y pensada para proteger tus datos.
+        </p>
+        <div class="hero-actions reveal delay-3">
+          <a class="pill-btn pill-primary" href="https://apps.microsoft.com/detail/9PBMXK37RLGM" data-i18n="hero.store">Microsoft Store</a>
+          <a class="pill-btn pill-ghost" href="https://github.com/haritzmedina/novasync/releases/latest" data-i18n="hero.cta">Instalador directo (GitHub)</a>
+          <a class="pill-btn pill-ghost" href="https://github.com/haritzmedina/novasync" data-i18n="hero.github">Código en GitHub</a>
+        </div>
+        <div class="hero-media reveal delay-2">
+          <img src="./assets/hero-showcase.jpg" alt="NovaSync Desktop Interface" />
+        </div>
+      </div>
+    </section>
+
+    <section class="story-band">
+      <div class="wrap">
+        <div class="story-center reveal">
+          <h2 data-i18n="s1.title">Potencia real. Simplicidad total.</h2>
+          <p data-i18n="s1.sub">Todo lo que necesitas para mantener tu música, fotos y proyectos al día sin complicaciones.</p>
+        </div>
+        <div class="bento">
+          <article class="bento-card reveal">
+            <div class="kicker" data-i18n="b1.k">Sincronización</div>
+            <h3 data-i18n="b1.t">Bidireccional y unidireccional</h3>
+            <p data-i18n="b1.d">Mantén dos carpetas en espejo o haz copias incrementales automáticas con simulación previa antes de aplicar cambios.</p>
+          </article>
+          <article class="bento-card reveal delay-1">
+            <div class="kicker" data-i18n="b2.k">Conectividad</div>
+            <h3 data-i18n="b2.t">Todos tus destinos en un lugar</h3>
+            <p data-i18n="b2.d">Compatible con carpetas locales, SMB/NAS, SSH/SFTP, NFS, FTP/FTPS y almacenamiento S3.</p>
+          </article>
+          <article class="bento-card reveal">
+            <div class="kicker" data-i18n="b3.k">Automatización</div>
+            <h3 data-i18n="b3.t">Programación nativa y silenciosa</h3>
+            <p data-i18n="b3.d">Se integra directamente con Windows Task Scheduler para ejecutarse en segundo plano sin ventanas emergentes.</p>
+          </article>
+          <article class="bento-card reveal delay-1">
+            <div class="kicker" data-i18n="b4.k">Actualizaciones</div>
+            <h3 data-i18n="b4.t">Siempre al día en un clic</h3>
+            <p data-i18n="b4.d">Comprueba y descarga nuevas versiones directamente desde la aplicación con verificación automática.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="story-band">
+      <div class="wrap split-showcase">
+        <div class="reveal">
+          <span class="hero-tag" data-i18n="s2.tag">Seguridad ante todo</span>
+          <h2 data-i18n="s2.title">Protege tus archivos frente a cortes de red.</h2>
+          <p data-i18n="s2.d1">
+            Antes de tocar un solo archivo, NovaSync verifica que ambos extremos respondan. Si tu NAS está apagado o falla la red, la sincronización se detiene al instante.
+          </p>
+          <p data-i18n="s2.d2">
+            Además, tus credenciales se guardan cifradas con Windows DPAPI y los posibles conflictos se resuelven cómodamente desde la aplicación.
+          </p>
+        </div>
+        <div class="showcase-frame reveal delay-1">
+          <img src="./assets/sync-architecture.jpg" alt="Sincronización bidireccional protegida" />
+        </div>
+      </div>
+    </section>
+
+    <section class="cta-band">
+      <div class="wrap reveal">
+        <h2 data-i18n="cta.title">Empieza hoy con NovaSync.</h2>
+        <p data-i18n="cta.sub">Código abierto bajo licencia MIT. Descarga el instalador para Windows y sincroniza en minutos.</p>
+        <div class="hero-actions">
+          <a class="pill-btn pill-primary" href="https://apps.microsoft.com/detail/9PBMXK37RLGM" data-i18n="cta.store">Instalar desde Microsoft Store</a>
+          <a class="pill-btn pill-ghost" href="https://github.com/haritzmedina/novasync/releases/latest" data-i18n="cta.btn">Descargar v1.0.0 (.exe)</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap footer-row">
+      <div>NovaSync · MIT License</div>
+      <div class="footer-links">
+        <a href="https://github.com/haritzmedina/novasync">GitHub</a>
+        <a href="https://github.com/haritzmedina/novasync/releases">Releases</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+        }
+      });
+    }, { threshold: 0.14 });
+    document.querySelectorAll('.reveal').forEach((el) => observer.observe(el));
+
+    const dict = {
+      es: {},
+      en: {
+        'nav.download': 'Download',
+        'hero.tag': 'NovaSync for Windows 10 & 11',
+        'hero.title': 'Your files, always in sync. Effortlessly.',
+        'hero.sub': 'Connect local folders, NAS shares, and cloud storage in a clean, silent Windows app built to keep your data safe.',
+        'hero.store': 'Microsoft Store',
+        'hero.cta': 'Direct Installer (GitHub)',
+        'hero.github': 'Source on GitHub',
+        's1.title': 'Real power. Pure simplicity.',
+        's1.sub': 'Everything you need to keep your music, photos, and projects up to date without friction.',
+        'b1.k': 'Sync',
+        'b1.t': 'Bidirectional & unidirectional',
+        'b1.d': 'Mirror two folders or run incremental copies with dry-run simulation before applying any change.',
+        'b2.k': 'Connectivity',
+        'b2.t': 'All your destinations in one place',
+        'b2.d': 'Works seamlessly with Local folders, SMB/NAS, SSH/SFTP, NFS, FTP/FTPS, and S3 storage.',
+        'b3.k': 'Automation',
+        'b3.t': 'Native, silent scheduling',
+        'b3.d': 'Integrates directly with Windows Task Scheduler to run quietly in the background with zero popups.',
+        'b4.k': 'Updates',
+        'b4.t': 'Always up to date in one click',
+        'b4.d': 'Check and install new releases directly inside the app with automatic verification.',
+        's2.tag': 'Safety first',
+        's2.title': 'Protects your files during network outages.',
+        's2.d1': 'Before touching a single file, NovaSync verifies both endpoints are reachable. If your NAS is offline, sync stops immediately.',
+        's2.d2': 'Your credentials stay encrypted with Windows DPAPI, and conflicts are resolved cleanly right inside the app.',
+        'cta.title': 'Get started with NovaSync today.',
+        'cta.sub': 'Open source under the MIT License. Download the Windows installer and start syncing in minutes.',
+        'cta.store': 'Get from Microsoft Store',
+        'cta.btn': 'Download v1.0.0 (.exe)'
+      }
+    };
+    document.querySelectorAll('[data-i18n]').forEach((el) => {
+      dict.es[el.getAttribute('data-i18n')] = el.textContent;
+    });
+    document.querySelectorAll('.lang-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const lang = btn.getAttribute('data-lang');
+        document.documentElement.lang = lang;
+        document.querySelectorAll('.lang-btn').forEach((b) => b.classList.toggle('active', b === btn));
+        document.querySelectorAll('[data-i18n]').forEach((el) => {
+          const key = el.getAttribute('data-i18n');
+          if (dict[lang] && dict[lang][key]) el.textContent = dict[lang][key];
+        });
+      });
+    });
+  </script>
+</body>
+</html>

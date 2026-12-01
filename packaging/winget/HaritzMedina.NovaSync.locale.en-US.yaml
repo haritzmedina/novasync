@@ -1,0 +1,21 @@
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.6.0.schema.json
+PackageIdentifier: HaritzMedina.NovaSync
+PackageVersion: 1.0.0
+PackageLocale: en-US
+Publisher: Haritz Medina
+PublisherUrl: https://github.com/haritzmedina/novasync
+PublisherSupportUrl: https://github.com/haritzmedina/novasync/issues
+PackageName: NovaSync
+PackageUrl: https://haritzmedina.github.io/novasync/
+License: MIT
+LicenseUrl: https://github.com/haritzmedina/novasync/blob/master/LICENSE
+ShortDescription: Lightweight Windows file synchronizer powered by rclone, robocopy, and native Task Scheduler.
+Tags:
+  - sync
+  - rclone
+  - backup
+  - smb
+  - sftp
+  - s3
+ManifestType: defaultLocale
+ManifestVersion: 1.6.0

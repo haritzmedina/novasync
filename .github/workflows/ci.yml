@@ -1,0 +1,50 @@
+name: CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+
+jobs:
+  verify:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Go
+        uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          cache: true
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Audit zero powershell/schtasks subprocesses
+        shell: pwsh
+        run: |
+          $hits = Get-ChildItem -Recurse -Include *.go .\internal, .\cmd | Select-String -Pattern 'powershell\.exe|schtasks\.exe|"powershell"|"schtasks"'
+          if ($hits) {
+            $hits | Format-Table -AutoSize
+            throw "Forbidden powershell/schtasks subprocess reference detected in Go code"
+          }
+
+      - name: Go vet & unit tests
+        shell: pwsh
+        run: |
+          go vet ./...
+          go test -count=1 -cover ./...
+
+      - name: Frontend install, test & build
+        working-directory: frontend
+        shell: pwsh
+        run: |
+          npm ci
+          npm test
+          npm run build
