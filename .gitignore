@@ -1,0 +1,25 @@
+# Build outputs
+bin/
+build/
+dist/
+target/
+node_modules/
+*.exe
+*.dll
+*.so
+*.dylib
+
+# Runtime & local secrets
+*.db
+*.db-wal
+*.db-shm
+*.log
+rclone.conf
+.env
+.env.*
+
+# IDE / OS
+.vscode/
+.idea/
+Thumbs.db
+desktop.ini
