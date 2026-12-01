@@ -1,5 +1,5 @@
 param(
-    [string]$Publisher = "CN=BEE21EFA-9B21-444E-8B39-44BBABD1C84B",
+    [string]$Publisher = "CN=BEE21EFA-9821-444E-BB39-44BBABD1C84B",
     [string]$PackageName = "hmsoft.Novasync"
 )
 
