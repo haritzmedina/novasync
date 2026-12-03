@@ -114,7 +114,7 @@ begin
   if CurUninstallStep = usPostUninstall then
   begin
     RemoveFromUserPath(ExpandConstant('{app}'));
-    DataDir := ExpandConstant('{localappdata}\NovaSync');
+    DataDir := ExpandConstant('{%USERPROFILE}\.novasync');
     if (not UninstallSilent) and DirExists(DataDir) then
     begin
       if MsgBox('¿Deseas eliminar también la configuración, base de datos y credenciales guardadas en ' + DataDir + '?', mbConfirmation, MB_YESNO or MB_DEFBUTTON2) = IDYES then

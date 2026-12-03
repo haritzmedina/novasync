@@ -1,12 +1,12 @@
 # yaml-language-server: $schema=https://aka.ms/winget-manifest.installer.1.6.0.schema.json
 PackageIdentifier: HaritzMedina.NovaSync
-PackageVersion: 1.0.0
+PackageVersion: 1.0.1
 InstallerType: inno
 Scope: user
 UpgradeBehavior: install
 Installers:
   - Architecture: x64
-    InstallerUrl: https://github.com/haritzmedina/novasync/releases/download/v1.0.0/NovaSync-Setup-1.0.0.exe
-    InstallerSha256: 9F0F5D4BB5E51D4D0BAF88850EE9DE02EBDD62FEF85807F2545D5305FE06A55B
+    InstallerUrl: https://github.com/haritzmedina/novasync/releases/download/v1.0.1/NovaSync-Setup-1.0.1.exe
+    InstallerSha256: 134213BC2D6A24A5092FD39CCF00DD23D5FB45C1869E991FCED1764A4C0924F8
 ManifestType: installer
 ManifestVersion: 1.6.0

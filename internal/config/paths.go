@@ -2,6 +2,7 @@ package config
 
 import (
 	"fmt"
+	"io"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -13,21 +14,91 @@ const (
 	defaultRobocopyPath = `C:\Windows\System32\Robocopy.exe`
 )
 
-// DefaultDBPath returns the SQLite database path under %LOCALAPPDATA%\NovaSync\novasync.db,
-// or the NOVASYNC_DB environment override when set.
+// DefaultDBPath returns the shared SQLite database path under %USERPROFILE%\.novasync\novasync.db
+// (non-virtualized across both MSIX Store and standard Windows installs), or the NOVASYNC_DB
+// environment override when set. If a legacy %LOCALAPPDATA%\NovaSync\novasync.db exists and the
+// shared path does not yet exist, it is migrated automatically.
 func DefaultDBPath() string {
 	if env := strings.TrimSpace(os.Getenv("NOVASYNC_DB")); env != "" {
 		return env
 	}
-	base := strings.TrimSpace(os.Getenv("LOCALAPPDATA"))
-	if base == "" {
-		if cfgDir, err := os.UserConfigDir(); err == nil && cfgDir != "" {
-			base = cfgDir
+	home := strings.TrimSpace(os.Getenv("USERPROFILE"))
+	if home == "" {
+		if h, err := os.UserHomeDir(); err == nil && h != "" {
+			home = h
 		} else {
-			base = "."
+			home = "."
 		}
 	}
-	return filepath.Join(base, "NovaSync", "novasync.db")
+	sharedDir := filepath.Join(home, ".novasync")
+	sharedDB := filepath.Join(sharedDir, "novasync.db")
+	migrateLegacyDataIfNeeded(sharedDir, sharedDB)
+	return sharedDB
+}
+
+func migrateLegacyDataIfNeeded(sharedDir, sharedDB string) {
+	if isFile(sharedDB) {
+		return
+	}
+	localApp := strings.TrimSpace(os.Getenv("LOCALAPPDATA"))
+	if localApp == "" {
+		return
+	}
+	legacyDir := filepath.Join(localApp, "NovaSync")
+	legacyDB := filepath.Join(legacyDir, "novasync.db")
+	if !isFile(legacyDB) {
+		return
+	}
+	if err := os.MkdirAll(sharedDir, 0o700); err != nil {
+		return
+	}
+	for _, name := range []string{"novasync.db", "novasync.db-wal", "novasync.db-shm"} {
+		src := filepath.Join(legacyDir, name)
+		if isFile(src) {
+			_ = copyFile(src, filepath.Join(sharedDir, name))
+		}
+	}
+	legacyBisync := filepath.Join(legacyDir, "bisync")
+	if info, err := os.Stat(legacyBisync); err == nil && info.IsDir() {
+		_ = copyDir(legacyBisync, filepath.Join(sharedDir, "bisync"))
+	}
+}
+
+func copyFile(src, dst string) error {
+	in, err := os.Open(src)
+	if err != nil {
+		return err
+	}
+	defer in.Close()
+	if err := os.MkdirAll(filepath.Dir(dst), 0o700); err != nil {
+		return err
+	}
+	out, err := os.OpenFile(dst, os.O_CREATE|os.O_TRUNC|os.O_WRONLY, 0o600)
+	if err != nil {
+		return err
+	}
+	if _, err := io.Copy(out, in); err != nil {
+		_ = out.Close()
+		return err
+	}
+	return out.Close()
+}
+
+func copyDir(srcDir, dstDir string) error {
+	return filepath.WalkDir(srcDir, func(path string, d os.DirEntry, err error) error {
+		if err != nil {
+			return err
+		}
+		rel, err := filepath.Rel(srcDir, path)
+		if err != nil {
+			return err
+		}
+		target := filepath.Join(dstDir, rel)
+		if d.IsDir() {
+			return os.MkdirAll(target, 0o700)
+		}
+		return copyFile(path, target)
+	})
 }
 
 // DefaultBisyncWorkdir returns the default rclone bisync state directory for a job.

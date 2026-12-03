@@ -72,13 +72,21 @@ jobs:
           Remove-Item -Force $pfxPath
           "NOVASYNC_SIGN_THUMBPRINT=$($cert.Thumbprint)" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
 
-      - name: Build, Sign & Scan with Windows Defender
+      - name: Build, Sign, MSIX & Scan with Windows Defender
         shell: pwsh
         run: |
           if ($env:GITHUB_REF_TYPE -eq 'tag' -and $env:GITHUB_REF_NAME -match '^v(\d+\.\d+\.\d+)$') {
             Set-Content -LiteralPath VERSION -Value $Matches[1] -NoNewline
           }
           .\scripts\build-release.ps1
+          .\scripts\build-msix.ps1
+          $mp = Join-Path $env:ProgramFiles "Windows Defender\MpCmdRun.exe"
+          if (Test-Path $mp) {
+            Get-ChildItem dist\NovaSync-*.msix | ForEach-Object {
+              & $mp -Scan -ScanType 3 -File $_.FullName
+              if ($LASTEXITCODE -ne 0) { throw "Defender scan failed on $($_.FullName)" }
+            }
+          }
 
       - name: Publish GitHub Release
         if: startsWith(github.ref, 'refs/tags/v')
@@ -87,4 +95,5 @@ jobs:
           generate_release_notes: true
           files: |
             dist/NovaSync-Setup-*.exe
+            dist/NovaSync-*.msix
             dist/SHA256SUMS.txt

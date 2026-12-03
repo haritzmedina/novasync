@@ -21,11 +21,35 @@ func TestDefaultPathsAndBisyncWorkdir(t *testing.T) {
 	}
 
 	t.Setenv("NOVASYNC_DB", "")
+	homeDir := t.TempDir()
 	localApp := t.TempDir()
+	t.Setenv("USERPROFILE", homeDir)
 	t.Setenv("LOCALAPPDATA", localApp)
-	wantDefault := filepath.Join(localApp, "NovaSync", "novasync.db")
+
+	// Seed legacy %LOCALAPPDATA%\NovaSync data to verify transparent migration.
+	legacyDir := filepath.Join(localApp, "NovaSync")
+	legacyBisync := filepath.Join(legacyDir, "bisync", "job1")
+	if err := os.MkdirAll(legacyBisync, 0o700); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(legacyDir, "novasync.db"), []byte("legacy-db"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(legacyBisync, "state.path1.lst"), []byte("entry"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+
+	wantDefault := filepath.Join(homeDir, ".novasync", "novasync.db")
 	if got := DefaultDBPath(); got != wantDefault {
-		t.Fatalf("DefaultDBPath with LOCALAPPDATA=%q: got %q, want %q", localApp, got, wantDefault)
+		t.Fatalf("DefaultDBPath with USERPROFILE=%q: got %q, want %q", homeDir, got, wantDefault)
+	}
+	gotDB, err := os.ReadFile(wantDefault)
+	if err != nil || string(gotDB) != "legacy-db" {
+		t.Fatalf("expected migrated DB at %q, got %q err=%v", wantDefault, string(gotDB), err)
+	}
+	gotLst, err := os.ReadFile(filepath.Join(homeDir, ".novasync", "bisync", "job1", "state.path1.lst"))
+	if err != nil || string(gotLst) != "entry" {
+		t.Fatalf("expected migrated bisync listing, got %q err=%v", string(gotLst), err)
 	}
 }
 

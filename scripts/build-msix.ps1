@@ -25,8 +25,12 @@ if ($LASTEXITCODE -ne 0) { throw "gen-msix-assets failed" }
 
 Copy-Item "$root\bin\novasync.exe", "$root\bin\novasync-cli.exe" $stage
 Copy-Item "$root\build\windows\icon.ico" "$stage\novasync.ico"
-if (Test-Path "D:\Installers\rclone.exe") {
-    Copy-Item "D:\Installers\rclone.exe" "$stage\rclone.exe"
+$rcloneSrc = $env:NOVASYNC_RCLONE
+if ([string]::IsNullOrWhiteSpace($rcloneSrc) -or -not (Test-Path $rcloneSrc)) {
+    if (Test-Path "D:\Installers\rclone.exe") { $rcloneSrc = "D:\Installers\rclone.exe" }
+}
+if (-not [string]::IsNullOrWhiteSpace($rcloneSrc) -and (Test-Path $rcloneSrc)) {
+    Copy-Item $rcloneSrc "$stage\rclone.exe"
 }
 
 $manifest = Get-Content "$root\packaging\msix\AppxManifest.xml" -Raw

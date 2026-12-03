@@ -39,7 +39,7 @@
 
     <h2>1. Datos que almacena la aplicación</h2>
     <ul>
-      <li><strong>Configuración e historial local:</strong> tus conexiones, tareas de sincronización, filtros e historial de ejecuciones se guardan únicamente en tu equipo en <code>%LOCALAPPDATA%\NovaSync\novasync.db</code>.</li>
+      <li><strong>Configuración e historial local:</strong> tus conexiones, tareas de sincronización, filtros e historial de ejecuciones se guardan únicamente en tu equipo en <code>%USERPROFILE%\.novasync\novasync.db</code>.</li>
       <li><strong>Credenciales y claves:</strong> las contraseñas, claves S3 y claves SSH se cifran en tu dispositivo mediante la API de protección de datos de Windows (<strong>DPAPI</strong>), vinculada a tu usuario local, y nunca se guardan en texto plano ni se envían a terceros.</li>
     </ul>
 
@@ -73,7 +73,7 @@
 
     <h2>1. Local Data Storage</h2>
     <ul>
-      <li><strong>Configuration &amp; Run History:</strong> connections, sync jobs, filters, and run logs are stored locally on your PC at <code>%LOCALAPPDATA%\NovaSync\novasync.db</code>.</li>
+      <li><strong>Configuration &amp; Run History:</strong> connections, sync jobs, filters, and run logs are stored locally on your PC at <code>%USERPROFILE%\.novasync\novasync.db</code>.</li>
       <li><strong>Credentials:</strong> passwords, S3 keys, and SSH keys are encrypted locally using Windows Data Protection API (<strong>DPAPI</strong>) scoped to your Windows account and are never stored in plaintext or shared externally.</li>
     </ul>
 
