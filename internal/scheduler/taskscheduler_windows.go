@@ -79,6 +79,55 @@ func TaskName(jobID string) string {
 	return TaskFolder + `\` + jobID
 }
 
+// SanitizeTaskLabel cleans a job name so it is safe as a Windows Task Scheduler task name prefix.
+func SanitizeTaskLabel(name string) string {
+	replacer := strings.NewReplacer(
+		`\`, " ",
+		`/`, " ",
+		`:`, " ",
+		`*`, " ",
+		`?`, " ",
+		`"`, " ",
+		`<`, " ",
+		`>`, " ",
+		`|`, " ",
+	)
+	cleaned := strings.Join(strings.Fields(replacer.Replace(name)), " ")
+	runes := []rune(cleaned)
+	if len(runes) > 48 {
+		cleaned = strings.TrimSpace(string(runes[:48]))
+	}
+	return cleaned
+}
+
+// TaskShortName returns "<SanitizedJobName> - <jobID>" (or just jobID if name is empty).
+func TaskShortName(job store.Job) string {
+	label := SanitizeTaskLabel(job.Name)
+	if label == "" {
+		return job.ID
+	}
+	return label + " - " + job.ID
+}
+
+func extractJobID(taskName string) string {
+	if idx := strings.LastIndex(taskName, " - "); idx != -1 {
+		id := strings.TrimSpace(taskName[idx+3:])
+		if id != "" {
+			return id
+		}
+	}
+	return strings.TrimSpace(taskName)
+}
+
+func hasIntervalTrigger(sched Schedule) bool {
+	for _, t := range sched.Triggers {
+		if t.Kind == TriggerIntervalMinutes || t.Kind == TriggerIntervalHours {
+			return true
+		}
+	}
+	return false
+}
+
 func currentUserID() string {
 	if u, err := user.Current(); err == nil && strings.TrimSpace(u.Username) != "" {
 		return u.Username
@@ -222,6 +271,11 @@ func buildTaskXMLString(job store.Job, sched Schedule, cliExePath, dbPath string
 		args = fmt.Sprintf(`--db "%s" %s`, dbPath, args)
 	}
 
+	startWhenAvailable := "true"
+	if hasIntervalTrigger(sched) {
+		startWhenAvailable = "false"
+	}
+
 	return fmt.Sprintf(`<?xml version="1.0" encoding="UTF-16"?>
 <Task version="1.2" xmlns="http://schemas.microsoft.com/windows/2004/02/mit/task">
   <RegistrationInfo>
@@ -241,7 +295,7 @@ func buildTaskXMLString(job store.Job, sched Schedule, cliExePath, dbPath string
     <DisallowStartIfOnBatteries>false</DisallowStartIfOnBatteries>
     <StopIfGoingOnBatteries>false</StopIfGoingOnBatteries>
     <AllowHardTerminate>true</AllowHardTerminate>
-    <StartWhenAvailable>true</StartWhenAvailable>
+    <StartWhenAvailable>%s</StartWhenAvailable>
     <RunOnlyIfNetworkAvailable>false</RunOnlyIfNetworkAvailable>
     <AllowStartOnDemand>true</AllowStartOnDemand>
     <Enabled>%s</Enabled>
@@ -261,6 +315,7 @@ func buildTaskXMLString(job store.Job, sched Schedule, cliExePath, dbPath string
 </Task>
 `, xmlEscape("NovaSync scheduled sync job: "+job.Name),
 		strings.Join(triggerBlocks, "\n"),
+		startWhenAvailable,
 		enabledStr,
 		xmlEscape(cliExePath),
 		xmlEscape(args),
@@ -420,6 +475,62 @@ func getOrCreateFolder(svc *ole.IDispatch) (*ole.IDispatch, error) {
 	return getFolder(svc, TaskFolder)
 }
 
+func deleteTasksForJobInFolder(folder *ole.IDispatch, jobID, keepName string) error {
+	tasksVar, err := oleutil.CallMethod(folder, "GetTasks", taskEnumHidden)
+	if err != nil {
+		return nil
+	}
+	if tasksVar == nil || tasksVar.VT != ole.VT_DISPATCH {
+		if tasksVar != nil {
+			_ = tasksVar.Clear()
+		}
+		return nil
+	}
+	tasks := tasksVar.ToIDispatch()
+	tasks.AddRef()
+	_ = tasksVar.Clear()
+	defer tasks.Release()
+
+	countVar, err := oleutil.GetProperty(tasks, "Count")
+	if err != nil {
+		return nil
+	}
+	count := int(countVar.Val)
+	_ = countVar.Clear()
+
+	var toDelete []string
+	for i := 1; i <= count; i++ {
+		itemVar, err := oleutil.GetProperty(tasks, "Item", i)
+		if err != nil {
+			continue
+		}
+		if itemVar != nil && itemVar.VT == ole.VT_DISPATCH {
+			task := itemVar.ToIDispatch()
+			if nameVar, nErr := oleutil.GetProperty(task, "Name"); nErr == nil {
+				name := strings.TrimSpace(nameVar.ToString())
+				_ = nameVar.Clear()
+				if name != "" && name != keepName && extractJobID(name) == jobID {
+					toDelete = append(toDelete, name)
+				}
+			}
+		}
+		if itemVar != nil {
+			_ = itemVar.Clear()
+		}
+	}
+
+	for _, name := range toDelete {
+		res, dErr := oleutil.CallMethod(folder, "DeleteTask", name, 0)
+		if res != nil {
+			_ = res.Clear()
+		}
+		if dErr != nil && !isCOMNotFound(dErr) {
+			return fmt.Errorf("delete scheduled task %s\\%s: %w", TaskFolder, name, dErr)
+		}
+	}
+	return nil
+}
+
 // SyncJob creates, updates, or deletes the Windows Scheduled Task for a job.
 func (m *Manager) SyncJob(ctx context.Context, job store.Job) error {
 	sched, err := ParseSchedule(job.ScheduleCronOrInterval)
@@ -438,6 +549,7 @@ func (m *Manager) SyncJob(ctx context.Context, job store.Job) error {
 		return err
 	}
 
+	shortName := TaskShortName(job)
 	return withTaskService(ctx, func(svc *ole.IDispatch) error {
 		folder, err := getOrCreateFolder(svc)
 		if err != nil {
@@ -445,10 +557,14 @@ func (m *Manager) SyncJob(ctx context.Context, job store.Job) error {
 		}
 		defer folder.Release()
 
+		if err := deleteTasksForJobInFolder(folder, job.ID, shortName); err != nil {
+			return err
+		}
+
 		res, err := oleutil.CallMethod(
 			folder,
 			"RegisterTask",
-			job.ID,
+			shortName,
 			xmlStr,
 			taskCreateOrUpdate,
 			nil,
@@ -457,7 +573,7 @@ func (m *Manager) SyncJob(ctx context.Context, job store.Job) error {
 			"",
 		)
 		if err != nil {
-			return fmt.Errorf("register scheduled task %s: %w", TaskName(job.ID), err)
+			return fmt.Errorf("register scheduled task %s\\%s: %w", TaskFolder, shortName, err)
 		}
 		if res != nil {
 			_ = res.Clear()
@@ -466,7 +582,7 @@ func (m *Manager) SyncJob(ctx context.Context, job store.Job) error {
 	})
 }
 
-// DeleteJob removes the scheduled task for jobID if it exists.
+// DeleteJob removes the scheduled task for jobID if it exists (both legacy <id> and "<name> - <id>").
 func (m *Manager) DeleteJob(ctx context.Context, jobID string) error {
 	if strings.TrimSpace(jobID) == "" {
 		return nil
@@ -481,14 +597,7 @@ func (m *Manager) DeleteJob(ctx context.Context, jobID string) error {
 		}
 		defer folder.Release()
 
-		res, err := oleutil.CallMethod(folder, "DeleteTask", jobID, 0)
-		if res != nil {
-			_ = res.Clear()
-		}
-		if err != nil && !isCOMNotFound(err) {
-			return fmt.Errorf("delete scheduled task %s: %w", TaskName(jobID), err)
-		}
-		return nil
+		return deleteTasksForJobInFolder(folder, jobID, "")
 	})
 }
 
@@ -664,7 +773,7 @@ func (m *Manager) ListAll(ctx context.Context) (map[string]TaskStatus, error) {
 						_ = resVar.Clear()
 					}
 
-					result[name] = st
+					result[extractJobID(name)] = st
 				}(task)
 			} else if itemVar != nil {
 				_ = itemVar.Clear()

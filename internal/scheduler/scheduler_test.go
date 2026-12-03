@@ -120,6 +120,7 @@ func TestBuildTaskXMLMultiTriggerUTF16LE(t *testing.T) {
 		`<Friday />`,
 		`T21:45:00</StartBoundary>`,
 		`<LogonType>InteractiveToken</LogonType>`,
+		`<StartWhenAvailable>false</StartWhenAvailable>`,
 		`<Hidden>false</Hidden>`,
 		`<Command>C:\Program Files\NovaSync\novasync-cli.exe</Command>`,
 		`--db &#34;C:\Data\novasync.db&#34; run --job job-123 --trigger scheduled`,
@@ -188,5 +189,19 @@ func TestTaskSchedulerCOMLifecycle(t *testing.T) {
 	}
 	if after.Exists {
 		t.Fatalf("expected task deleted, still got %+v", after)
+	}
+}
+
+func TestTaskShortNameAndExtractJobID(t *testing.T) {
+	job := store.Job{ID: "2c1dae68-de33-4381-bc63-9ea76a5067d7", Name: `SMB: Musica / EPlayer*Nova`}
+	short := TaskShortName(job)
+	if short != "SMB Musica EPlayer Nova - 2c1dae68-de33-4381-bc63-9ea76a5067d7" {
+		t.Fatalf("unexpected TaskShortName: %q", short)
+	}
+	if got := extractJobID(short); got != job.ID {
+		t.Fatalf("extractJobID(%q) = %q, want %q", short, got, job.ID)
+	}
+	if got := extractJobID(job.ID); got != job.ID {
+		t.Fatalf("legacy extractJobID = %q, want %q", got, job.ID)
 	}
 }

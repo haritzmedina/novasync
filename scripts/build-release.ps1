@@ -82,17 +82,28 @@ function Invoke-SignBinary {
     )
 
     $sig = $null
-    try {
-        $sig = Set-AuthenticodeSignature -FilePath $FilePath -Certificate $Cert -HashAlgorithm SHA256 -TimestampServer "http://timestamp.digicert.com" -ErrorAction Stop
-    } catch {
-        $sig = $null
+    for ($attempt = 1; $attempt -le 4; $attempt++) {
+        try {
+            $sig = Set-AuthenticodeSignature -FilePath $FilePath -Certificate $Cert -HashAlgorithm SHA256 -TimestampServer "http://timestamp.digicert.com" -ErrorAction Stop
+        } catch {
+            $sig = $null
+        }
+        if (-not $sig -or -not $sig.SignerCertificate -or $sig.Status -eq "HashMismatch") {
+            try {
+                $sig = Set-AuthenticodeSignature -FilePath $FilePath -Certificate $Cert -HashAlgorithm SHA256 -ErrorAction Stop
+            } catch {
+                $sig = $null
+            }
+        }
+        if ($sig -and $sig.SignerCertificate -and $sig.Status -ne "HashMismatch") {
+            break
+        }
+        if ($attempt -lt 4) {
+            Start-Sleep -Seconds 2
+        }
     }
 
     if (-not $sig -or -not $sig.SignerCertificate -or $sig.Status -eq "HashMismatch") {
-        $sig = Set-AuthenticodeSignature -FilePath $FilePath -Certificate $Cert -HashAlgorithm SHA256 -ErrorAction Stop
-    }
-
-    if (-not $sig.SignerCertificate -or $sig.Status -eq "HashMismatch") {
         throw "Failed to Authenticode-sign '$FilePath' (Status=$($sig.Status)): $($sig.StatusMessage)"
     }
     Write-Host "    Signed $(Split-Path -Leaf $FilePath): Status=$($sig.Status) Thumbprint=$($sig.SignerCertificate.Thumbprint)"
